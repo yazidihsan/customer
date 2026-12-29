@@ -1,4 +1,34 @@
 package payment;
 
-public class CashPayment {
+import model.Customer;
+
+public class CashPayment extends Payment implements Refundable{
+    private boolean refunded = false;
+    public CashPayment ( double amount ) {
+        super(amount);
+    }
+
+    @Override
+    public boolean pay( Customer customer ) {
+        if(customer.getBalance() < getAmount()) {
+            return false;
+        }
+        customer.reduceBalance(getAmount());
+        setIsPaid(true);
+        return true;
+    }
+
+    @Override
+    public void refund(Customer customer){
+        if(isPaid()){
+            throw new RuntimeException("Refund gagal: Pembayaran belum berhasil.");
+        }
+
+        if(refunded){
+            throw new RuntimeException("Refund gagal: Transaksi sudah pernah di refund");
+        }
+
+        customer.addBalance(getAmount());
+        this.refunded = true;
+    }
 }

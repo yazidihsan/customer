@@ -1,4 +1,6 @@
 package discount;
 
-public class Discount {
+public interface Discount {
+   double calculateDiscount(double subTotal);
+
 }

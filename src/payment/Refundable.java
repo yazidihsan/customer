@@ -1,4 +1,8 @@
 package payment;
 
-public class Refundable {
+import model.Customer;
+
+public interface Refundable {
+
+    void refund( Customer customer);
 }
