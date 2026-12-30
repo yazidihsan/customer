@@ -6,6 +6,7 @@ import model.Customer;
 import payment.CashPayment;
 import payment.Payment;
 import payment.TransferPayment;
+import util.InputValueValidation;
 import util.MoneyFormatter;
 
 public class CheckoutService {
@@ -27,17 +28,26 @@ public class CheckoutService {
         if (cart.getProducts().isEmpty()) {
             throw new RuntimeException("Keranjang belanja kosong.");
         }
-        double subtotal = cart.calculateSubTotal();
-        double discountAmount = discount == null ? 0.0 : Math.max(0.0, discount.calculateDiscount(subtotal));
+        double subtotal = InputValueValidation.requireNonNegative(cart.calculateSubTotal(),"Subtotal");
+        double appliedDiscount = discount == null
+                ? 0.0
+                : InputValueValidation.requireNonNegative(discount.calculateDiscount(subtotal),"Diskon");
 
-        double finalAmount = Math.max(0.0,subtotal - discountAmount);
+        // Diskon yang diterapkan & ditampilkan tidak boleh melebihi subtotal
+        if (appliedDiscount > subtotal) {
+            throw new IllegalArgumentException(
+                    "Diskon tidak boleh melebihi subtotal."
+            );
+        }
+
+        double finalAmount = subtotal - appliedDiscount;
         Payment payment = createPayment(paymentMethod,finalAmount);
         paymentService.processPayment(customer, payment);
         boolean paid = payment.isPaid();
         System.out.println("=== RINGKASAN CHECKOUT ===");
         System.out.printf("Pelanggan  : %s%n", customer.getName());
         System.out.printf("Subtotal   : %s%n", MoneyFormatter.format(subtotal));
-        System.out.printf("Diskon     : %s%n", MoneyFormatter.format(discountAmount));
+        System.out.printf("Diskon     : %s%n", MoneyFormatter.format(appliedDiscount));
         System.out.printf("Total Bayar: %s%n", MoneyFormatter.format(finalAmount));
         System.out.printf("Metode     : %s%n", paymentMethod);
         System.out.printf("Status     : %s%n", paid ? "BERHASIL" : "GAGAL");

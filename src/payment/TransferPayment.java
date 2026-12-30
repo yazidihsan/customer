@@ -16,6 +16,10 @@ public class TransferPayment extends Payment implements Refundable {
         if (paid) {
             return true;
         }
+        if (amount == 0) {
+            this.paid = true;
+            return true;
+        }
         if (customer.getBalance() < amount) {
             return false;
         }

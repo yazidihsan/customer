@@ -1,10 +1,14 @@
 package model;
 
+import static util.InputValueValidation.*;
+
 public class Product {
-    private String name;
-    private double price;
+    private final String name;
+    private final double price;
 
     public Product(String name,double price){
+        requireNonBlank(name,"Nama produk");
+        requireNonNegative(price,"Harga produk");
         this.name = name;
         this.price = price;
     }
@@ -13,20 +17,8 @@ public class Product {
         return name;
     }
 
-    public void setName ( String name ) {
-        this.name = name;
-    }
-
-
     public double getPrice () {
         return price;
-    }
-
-    public void setPrice(double price) {
-        if (price < 0) {
-            throw new IllegalArgumentException("Harga produk tidak boleh negatif.");
-        }
-        this.price = price;
     }
 
 

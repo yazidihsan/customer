@@ -1,14 +1,17 @@
 package discount;
 
+import util.InputValueValidation;
+
 public class FixedDiscount implements Discount{
     private final double amount;
 
     public FixedDiscount ( double amount ) {
-        this.amount = amount;
+        this.amount = InputValueValidation.requireNonNegative(amount,"Nominal diskon");
     }
 
     @Override
     public double calculateDiscount ( double subTotal ) {
-        return Math.min(subTotal,amount);
+        InputValueValidation.requireNonNegative(subTotal, "Subtotal");
+        return amount;
     }
 }
