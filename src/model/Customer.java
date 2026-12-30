@@ -7,6 +7,8 @@ public class Customer {
     private double balance;
 
     public Customer(String name, double balance){
+        validateName(name);
+        validateNonNegative(balance, "Saldo awal tidak boleh negatif.");
         this.name = name;
         this.balance = balance;
     }
@@ -16,6 +18,7 @@ public class Customer {
     }
 
     public void setName(String name){
+        validateName(name);
         this.name = name;
     }
 
@@ -24,13 +27,16 @@ public class Customer {
     }
 
     public void setBalance(double balance){
+        validateNonNegative(balance, "Saldo tidak boleh negatif.");
         this.balance = balance;
     }
 
     public void reduceBalance(double amount){
-        if(amount > 0){
-            this.balance -= amount;
+        validateNonNegative(amount, "Nominal pengurangan tidak boleh negatif.");
+        if (amount > this.balance) {
+            throw new IllegalStateException("Saldo tidak mencukupi.");
         }
+        this.balance -= amount;
     }
 
     public void showBalance() {
@@ -38,8 +44,19 @@ public class Customer {
     }
 
     public void addBalance(double amount){
-        if(amount > 0){
-            this.balance += amount;
+        validateNonNegative(amount, "Nominal penambahan tidak boleh negatif.");
+        this.balance += amount;
+    }
+
+    private void validateName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Nama customer tidak boleh kosong.");
+        }
+    }
+
+    private void validateNonNegative(double value, String message) {
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < 0) {
+            throw new IllegalArgumentException(message);
         }
     }
 
