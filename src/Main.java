@@ -3,6 +3,7 @@ import discount.Discount;
 import discount.FixedDiscount;
 import discount.PercentageDiscount;
 import model.Cart;
+import model.CartItem;
 import model.Customer;
 import model.Product;
 import payment.Payment;
@@ -24,6 +25,12 @@ public class Main {
 
     // Cart sementara
     private static final Cart cart = new Cart();
+
+    private static final PaymentService paymentService =
+            new PaymentService();
+
+    private static final CheckoutService checkoutService =
+            new CheckoutService(paymentService);
 
     public static void processTransaction() {
 
@@ -179,10 +186,10 @@ public class Main {
     // TAMBAH PRODUK KE CART
     // =========================
 
+
     public static void doCart(Scanner input) {
 
         if (products.isEmpty()) {
-
             System.out.println("Belum ada produk. Pilih menu 2 dulu.");
             return;
         }
@@ -201,9 +208,7 @@ public class Main {
             );
         }
 
-        System.out.print(
-                "Pilih produk (pisahkan dengan koma): "
-        );
+        System.out.print("Pilih produk (pisahkan dengan koma): ");
 
         String choices = input.nextLine();
 
@@ -228,10 +233,18 @@ public class Main {
 
                 Product product = products.get(idx);
 
-                cart.addProduct(product);
+                System.out.print(
+                        "Masukkan quantity " + product.getName() + ": "
+                );
+
+                int quantity = readInt(input);
+
+                cart.addProduct(product, quantity);
 
                 System.out.println(
-                        "Berhasil menambahkan: " + product.getName()
+                        "Berhasil menambahkan: " +
+                                product.getName() +
+                                " sebanyak " + quantity
                 );
 
                 addedCount++;
@@ -239,20 +252,24 @@ public class Main {
             } catch (NumberFormatException e) {
 
                 System.out.println(
-                        "Input tidak valid: " + selected.trim()
+                        "Input nomor produk tidak valid: " + selected.trim()
+                );
+
+            } catch (IllegalArgumentException e) {
+
+                System.out.println(
+                        "Gagal menambahkan produk: " + e.getMessage()
                 );
             }
         }
 
         System.out.println(
-                "\nTotal produk berhasil ditambahkan: " + addedCount
+                "\nTotal jenis produk berhasil ditambahkan: " + addedCount
         );
 
-        System.out.println(
-                "Subtotal cart: " +
-                        MoneyFormatter.format(cart.calculateSubTotal())
-        );
+        showCart();
     }
+
 
     // =========================
     // CHECKOUT
@@ -266,8 +283,7 @@ public class Main {
             return;
         }
 
-        if (cart.getProducts().isEmpty()) {
-
+        if (cart.getItems().isEmpty()) {
             System.out.println("Cart masih kosong. Pilih menu 3 dulu.");
             return;
         }
@@ -332,11 +348,6 @@ public class Main {
         System.out.print("Metode bayar (CASH / TRANSFER): ");
 
         String method = input.nextLine().trim().toUpperCase();
-
-        PaymentService paymentService = new PaymentService();
-
-        CheckoutService checkoutService =
-                new CheckoutService(paymentService);
 
         try {
 
@@ -418,6 +429,38 @@ public class Main {
 
         return value;
     }
+
+
+    private static void showCart() {
+
+        if (cart.getItems().isEmpty()) {
+            System.out.println("Cart masih kosong.");
+            return;
+        }
+
+        System.out.println("\n--- ISI KERANJANG ---");
+
+        for (CartItem item : cart.getItems()) {
+
+            Product product = item.getProduct();
+
+            System.out.printf(
+                    "%s | Harga: %s | Quantity: %d | Total: %s%n",
+                    product.getName(),
+                    MoneyFormatter.format(product.getPrice()),
+                    item.getQuantity(),
+                    MoneyFormatter.format(item.calculateTotal())
+            );
+        }
+
+        System.out.println("--------------------------------");
+
+        System.out.println(
+                "Subtotal: " +
+                        MoneyFormatter.format(cart.calculateSubTotal())
+        );
+    }
+
 
     public static void main(String[] args) {
 

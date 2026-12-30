@@ -14,7 +14,9 @@ public class CashPayment extends Payment implements Refundable {
             throw new IllegalArgumentException("Customer tidak boleh null.");
         }
         if (paid) {
-            return true;
+            throw new IllegalStateException(
+                    "Pembayaran sudah pernah berhasil."
+            );
         }
 
         if (amount == 0) {

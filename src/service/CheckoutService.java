@@ -9,11 +9,16 @@ import payment.TransferPayment;
 import util.InputValueValidation;
 import util.MoneyFormatter;
 
+import java.util.Objects;
+
 public class CheckoutService {
     private final PaymentService paymentService;
 
     public CheckoutService ( PaymentService paymentService ) {
-        this.paymentService = paymentService;
+        this.paymentService = Objects.requireNonNull(
+                paymentService,
+                "PaymentService tidak boleh null."
+        );
     }
 
     public Payment checkout(
@@ -23,10 +28,10 @@ public class CheckoutService {
             String paymentMethod
     ){
         if (customer == null || cart == null) {
-            throw new RuntimeException("Customer dan cart tidak boleh null.");
+            throw new IllegalArgumentException("Customer dan cart tidak boleh null.");
         }
-        if (cart.getProducts().isEmpty()) {
-            throw new RuntimeException("Keranjang belanja kosong.");
+        if (cart.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Keranjang belanja kosong.");
         }
         double subtotal = InputValueValidation.requireNonNegative(cart.calculateSubTotal(),"Subtotal");
         double appliedDiscount = discount == null
