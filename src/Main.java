@@ -1,6 +1,13 @@
+import discount.Discount;
+import discount.FixedDiscount;
+import discount.PercentageDiscount;
 import model.Cart;
 import model.Customer;
 import model.Product;
+import payment.Payment;
+import service.CheckoutService;
+import service.PaymentService;
+import util.MoneyFormatter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +59,7 @@ public class Main {
         double balance = readDouble(input);
 
         currentCustomer = new Customer(name, balance);
-        System.out.println("Customer tersimpan. Saldo: " + currentCustomer.getBalance());
+        System.out.println("Customer tersimpan. Saldo: " + MoneyFormatter.format(currentCustomer.getBalance()));
     }
 
     public static void doProduct(Scanner input) {
@@ -98,11 +105,50 @@ public class Main {
             return;
         }
 
-        System.out.print("Metode bayar (CASH / TRANSFER): ");
-        String method = input.nextLine().trim();
+        System.out.println("Jenis diskon: 1. Tanpa diskon | 2. Persentase | 3. Nominal tetap");
+        System.out.print("Pilih diskon: ");
+        int discountChoice = readInt(input);
 
-        // Panggil CheckoutService kamu di sini (pastikan import sesuai package)
-        System.out.println("Siap checkout " + currentCustomer.getName() + " dengan metode " + method);
+        Discount discount = switch (discountChoice) {
+            case 1 -> subtotal -> 0.0;
+            case 2 -> {
+                System.out.print("Masukkan persentase diskon (0-100): ");
+                yield new PercentageDiscount(readDouble(input));
+            }
+            case 3 -> {
+                System.out.print("Masukkan nominal diskon tetap: ");
+                yield new FixedDiscount(readDouble(input));
+            }
+            default -> {
+                System.out.println("Pilihan diskon tidak valid, dianggap tanpa diskon.");
+                yield subtotal -> 0.0;
+            }
+        };
+
+        System.out.print("Metode bayar (CASH / TRANSFER): ");
+        String method = input.nextLine().trim().toUpperCase();
+
+        PaymentService paymentService = new PaymentService();
+        CheckoutService checkoutService = new CheckoutService(paymentService);
+
+        try {
+            Payment payment = checkoutService.checkout(currentCustomer, cart, discount, method);
+
+            if (payment.isPaid()) {
+                cart.clear();
+                System.out.println("Keranjang dikosongkan setelah checkout berhasil.");
+
+                System.out.print("Apakah ingin refund transaksi ini? (y/n): ");
+                String refundAnswer = input.nextLine().trim();
+                if (refundAnswer.equalsIgnoreCase("y")) {
+                    paymentService.processRefund(currentCustomer, payment);
+                }
+            } else {
+                System.out.println("Checkout gagal: isi keranjang dipertahankan agar bisa dicoba ulang.");
+            }
+        } catch (Exception e) {
+            System.out.println("Checkout gagal: " + e.getMessage());
+        }
     }
 
     private static int readInt(Scanner scanner) {

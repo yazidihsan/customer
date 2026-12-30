@@ -21,6 +21,10 @@ public class Cart {
         products.add(product);
     }
 
+    public void clear() {
+        products.clear();
+    }
+
     public double calculateSubTotal() {
         double subTotal = 0;
         for (Product item : products) {

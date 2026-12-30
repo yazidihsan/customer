@@ -6,6 +6,7 @@ import model.Customer;
 import payment.CashPayment;
 import payment.Payment;
 import payment.TransferPayment;
+import util.MoneyFormatter;
 
 public class CheckoutService {
     private final PaymentService paymentService;
@@ -31,14 +32,15 @@ public class CheckoutService {
 
         double finalAmount = Math.max(0.0,subtotal - discountAmount);
         Payment payment = createPayment(paymentMethod,finalAmount);
+        paymentService.processPayment(customer, payment);
         boolean paid = payment.isPaid();
         System.out.println("=== RINGKASAN CHECKOUT ===");
-        System.out.printf("Pelanggan : %s%n", customer.getName());
-        System.out.printf("Subtotal  : %.2f%n", subtotal);
-        System.out.printf("Diskon    : %.2f%n", discountAmount);
-        System.out.printf("Total Bayar: %.2f%n", finalAmount);
-        System.out.printf("Metode    : %s%n", paymentMethod);
-        System.out.printf("Status    : %s%n", paid ? "BERHASIL" : "GAGAL");
+        System.out.printf("Pelanggan  : %s%n", customer.getName());
+        System.out.printf("Subtotal   : %s%n", MoneyFormatter.format(subtotal));
+        System.out.printf("Diskon     : %s%n", MoneyFormatter.format(discountAmount));
+        System.out.printf("Total Bayar: %s%n", MoneyFormatter.format(finalAmount));
+        System.out.printf("Metode     : %s%n", paymentMethod);
+        System.out.printf("Status     : %s%n", paid ? "BERHASIL" : "GAGAL");
         customer.showBalance();
 
         return payment;

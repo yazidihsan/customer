@@ -1,5 +1,7 @@
 package model;
 
+import util.MoneyFormatter;
+
 public class Customer {
     private String name;
     private double balance;
@@ -32,7 +34,7 @@ public class Customer {
     }
 
     public void showBalance() {
-        System.out.printf("Saldo %s: %.2f%n", name, balance);
+        System.out.printf("Saldo %s: %s%n", name, MoneyFormatter.format(balance));
     }
 
     public void addBalance(double amount){
