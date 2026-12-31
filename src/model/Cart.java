@@ -29,7 +29,7 @@ public class Cart {
 
         for (CartItem item : items) {
 
-            if (item.getProduct() == product) {
+            if (item.getProduct().equals(product)) {
                 item.increaseQuantity(quantity);
                 return;
             }

@@ -26,7 +26,7 @@ public class Customer {
 
 
     public void reduceBalance(double amount){
-        requireNonNegative(amount, "Saldo awal");
+        requireNonNegative(amount, "Nominal pengurangan");
         if (amount > this.balance) {
             throw new IllegalStateException("Saldo tidak mencukupi.");
         }

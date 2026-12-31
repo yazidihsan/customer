@@ -11,14 +11,12 @@ public class PaymentService {
         validateArgs(customer, payment);
 
         if (payment.isPaid()) {
-            throw new IllegalArgumentException("Pembayaran sudah pernah diproses sebelumnya.");
-//            return true;
+            throw new IllegalStateException("Pembayaran sudah pernah diproses sebelumnya.");
         }
 
         boolean success = payment.pay(customer);
         if (!success) {
-            throw new IllegalArgumentException("Pembayaran gagal: saldo tidak mencukupi.");
-//            return false;
+            throw new IllegalStateException("Pembayaran gagal: saldo tidak mencukupi.");
         }
 
         System.out.printf("Pembayaran berhasil sebesar %s%n", MoneyFormatter.format(payment.getAmount()));

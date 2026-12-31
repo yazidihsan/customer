@@ -62,8 +62,8 @@ public class CheckoutService {
     }
 
     private Payment createPayment(String paymentMethod, double amount){
-        if(paymentMethod == null){
-            throw new RuntimeException("Metode pembayaran tidak boleh kosong.");
+        if(paymentMethod == null || paymentMethod.isBlank()){
+            throw new IllegalArgumentException("Metode pembayaran tidak boleh kosong.");
         }
 
         return switch (paymentMethod.trim().toUpperCase()){
